@@ -58,9 +58,7 @@ export default async function TeamPage() {
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <span className="text-xs text-ink-2 hidden sm:block">{emp.employee_code}</span>
-                  <Badge status={emp.status === 'active' ? 'active' : 'inactive'}>
-                    {emp.status}
-                  </Badge>
+                  <Badge status={emp.status === 'active' ? 'active' : 'inactive'} />
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-ink-2 group-hover:text-ink transition-colors" aria-hidden>
                     <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>

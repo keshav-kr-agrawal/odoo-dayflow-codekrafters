@@ -37,6 +37,8 @@ export async function POST(req: NextRequest) {
     },
   }).returning();
 
+  if (!job) throw new Error('Insert failed');
+
   return jsonOk({ message: 'Webhook registration queued', job_id: String(job.id) }, 201);
 }
 

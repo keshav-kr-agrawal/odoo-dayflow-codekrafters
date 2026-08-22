@@ -35,8 +35,8 @@ export function PolicyForm({ tenantId, existing }: Props) {
   const [name, setName]                     = useState(existing?.name ?? '');
   const [effectiveFrom, setEffectiveFrom]   = useState(existing?.effective_from ?? new Date().toISOString().slice(0, 10));
   const [daysPerYear, setDaysPerYear]       = useState(String(rules?.accrual?.days_per_year ?? 12));
-  const [accrualMethod, setAccrualMethod]   = useState(rules?.accrual?.method ?? 'prorated');
-  const [creditOn, setCreditOn]             = useState(rules?.accrual?.credit_on ?? 'monthly');
+  const [accrualMethod, setAccrualMethod]   = useState<'fixed' | 'prorated'>(rules?.accrual?.method ?? 'prorated');
+  const [creditOn, setCreditOn]             = useState<'join_anniversary' | 'jan_1' | 'monthly'>(rules?.accrual?.credit_on ?? 'monthly');
   const [carryAllowed, setCarryAllowed]     = useState(rules?.carry_forward?.allowed ?? false);
   const [carryMax, setCarryMax]             = useState(String(rules?.carry_forward?.max_days ?? ''));
   const [negAllowed, setNegAllowed]         = useState(rules?.negative_balance?.allowed ?? false);
@@ -60,7 +60,7 @@ export function PolicyForm({ tenantId, existing }: Props) {
       accrual: {
         method: accrualMethod as 'fixed' | 'prorated',
         days_per_year: Number(daysPerYear) || 0,
-        credit_on: creditOn as PolicyRules['accrual']['credit_on'],
+        credit_on: creditOn,
       },
       carry_forward: {
         allowed: carryAllowed,
@@ -139,9 +139,9 @@ export function PolicyForm({ tenantId, existing }: Props) {
         <h2 className="text-xs font-medium text-ink-2 uppercase tracking-wider">Accrual</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input label="Days per year" type="number" min="0" value={daysPerYear} onChange={e => setDaysPerYear(e.target.value)} />
-          <SelectField label="Method" value={accrualMethod} onChange={e => setAccrualMethod(e.target.value)}
+          <SelectField label="Method" value={accrualMethod} onChange={e => setAccrualMethod(e.target.value as 'fixed' | 'prorated')}
             options={[{ value: 'prorated', label: 'Prorated' }, { value: 'fixed', label: 'Fixed' }]} />
-          <SelectField label="Credit on" value={creditOn} onChange={e => setCreditOn(e.target.value)} options={CREDIT_OPTIONS} />
+          <SelectField label="Credit on" value={creditOn} onChange={e => setCreditOn(e.target.value as 'join_anniversary' | 'jan_1' | 'monthly')} options={CREDIT_OPTIONS} />
         </div>
       </div>
 

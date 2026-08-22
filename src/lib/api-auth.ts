@@ -20,7 +20,7 @@ export async function authenticateApiRequest(req: NextRequest): Promise<ApiConte
 
   const meta = user.user_metadata as Record<string, string>;
   const tenantId = meta?.tenant_id;
-  const employeeId = meta?.employee_id;
+  const employeeId = meta?.employee_id ?? '';
   const role = meta?.role ?? 'employee';
 
   if (!tenantId) {

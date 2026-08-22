@@ -74,9 +74,7 @@ export default async function PoliciesPage() {
                       <p className="text-xs text-ink-2">{ACCOUNT_LABELS[account] ?? account} · v{current.version}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge status={current.effective_to ? 'inactive' : 'active'}>
-                        {current.effective_to ? 'superseded' : 'active'}
-                      </Badge>
+                      <Badge status={current.effective_to ? 'inactive' : 'active'} />
                       <Link
                         href={`/policies/${current.id}`}
                         className="text-xs text-signal hover:underline"
