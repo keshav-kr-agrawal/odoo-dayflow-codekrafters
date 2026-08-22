@@ -6,3 +6,8 @@ export * from './employment';
 export * from './tenants';
 export * from './employees';
 export * from './roles';
+export * from './leave_policies';
+export * from './leave_requests';
+export * from './attendance_days';
+export * from './payroll_runs';
+export * from './documents';
