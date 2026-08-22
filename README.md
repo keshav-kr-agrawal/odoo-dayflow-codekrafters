@@ -1,4 +1,4 @@
-# 🌿 Dayflow — Enterprise HR & Workforce Management Platform
+# Dayflow — Enterprise HR & Workforce Management Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.3-black?logo=next.js)](https://nextjs.org/)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-C5F74F?logo=drizzle)](https://orm.drizzle.team/)
@@ -10,16 +10,16 @@
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
-### 🏢 Employee Self-Service
+### Employee Self-Service
 - **Today Dashboard**: Live shift status tracking, leave balance stat chips, and quick action shortcuts.
 - **Real-Time Attendance**: Clock in/out with automatic work duration calculations and regularisation requests.
 - **Time Off Requests**: Submit leave requests (Casual, Sick, Earned, Comp-off) with instant policy validation.
 - **Itemized Payslips**: View monthly breakdown of earnings, deductions, gross pay, and net pay.
 - **Employee Profile**: Personal employment history, designation timeline, and manager hierarchy.
 
-### 🛡️ HR Administration & Compliance
+### HR Administration & Compliance
 - **Role-Based Access Control (RBAC)**: Hierarchical permissions (`employee` $\rightarrow$ `manager` $\rightarrow$ `hr_officer` $\rightarrow$ `admin`).
 - **Append-Only Ledger**: Immutable database rules (`ledger_no_update`, `ledger_no_delete`) enforcing audit integrity.
 - **Policy Engine**: Configurable accrual methods (Fixed/Prorated), carry-forward caps, and negative deficit rules.
@@ -28,7 +28,7 @@
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## Architecture & Tech Stack
 
 ```
            ┌─────────────────────────────────────────┐
@@ -59,7 +59,7 @@
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### 1. Prerequisites
 - Node.js `>= 20.0.0`
@@ -106,7 +106,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🧪 Testing & Verification
+## Testing & Verification
 
 Run the automated test suite covering ledger calculations, golden fixtures, and property rules:
 
@@ -120,7 +120,7 @@ npm run build
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 ├── drizzle/              # Drizzle SQL migration files
@@ -139,6 +139,6 @@ npm run build
 
 ---
 
-## 📄 License
+## License
 
 Licensed under the [MIT License](LICENSE).
