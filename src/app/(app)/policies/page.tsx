@@ -1,5 +1,5 @@
+import { getJwtClaims } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { db } from '@/lib/db';
 import { leavePolicies } from '@/db/schema';
 import { eq, isNull, desc } from 'drizzle-orm';
@@ -17,19 +17,13 @@ const ACCOUNT_LABELS: Record<string, string> = {
 };
 
 export default async function PoliciesPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const role = (user?.user_metadata as Record<string, string>)?.role ?? 'employee';
+  const claims = await getJwtClaims();
 
-  if (role !== 'hr_officer' && role !== 'admin') redirect('/dashboard');
+  if (claims.role !== 'hr_officer' && claims.role !== 'admin') redirect('/dashboard');
 
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id;
-
-  const policies = tenantId
-    ? await db.select().from(leavePolicies)
-        .where(eq(leavePolicies.tenant_id, tenantId))
-        .orderBy(desc(leavePolicies.version))
-    : [];
+  const policies = await db.select().from(leavePolicies)
+    .where(eq(leavePolicies.tenant_id, claims.tenant_id))
+    .orderBy(desc(leavePolicies.version));
 
   // Group by account, latest version first
   const byAccount = new Map<string, typeof policies[number][]>();

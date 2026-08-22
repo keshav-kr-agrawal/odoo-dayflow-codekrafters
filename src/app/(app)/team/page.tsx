@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { employees, employmentFacts } from '@/db/schema';
 import { eq, and, isNull, desc } from 'drizzle-orm';
@@ -7,20 +7,18 @@ import { Badge } from '@/components/ui';
 import Link from 'next/link';
 
 export default async function TeamPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id;
+  const claims = await getJwtClaims();
 
-  const roster = tenantId
-    ? await db.select().from(employees).where(eq(employees.tenant_id, tenantId)).orderBy(desc(employees.created_at))
-    : [];
+  const roster = await db
+    .select()
+    .from(employees)
+    .where(eq(employees.tenant_id, claims.tenant_id))
+    .orderBy(desc(employees.created_at));
 
   // Fetch current designations for all employees
-  const designations = tenantId
-    ? await db.select().from(employmentFacts).where(
-        and(eq(employmentFacts.tenant_id, tenantId), eq(employmentFacts.fact_type, 'designation'), isNull(employmentFacts.valid_to))
-      )
-    : [];
+  const designations = await db.select().from(employmentFacts).where(
+    and(eq(employmentFacts.tenant_id, claims.tenant_id), eq(employmentFacts.fact_type, 'designation'), isNull(employmentFacts.valid_to))
+  );
 
   const designationMap = new Map(designations.map(d => [d.employee_id, (d.value as Record<string, string>)?.title ?? '']));
 
@@ -29,13 +27,13 @@ export default async function TeamPage() {
       <MobileHeader title="Team" />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-medium text-ink">Team</h1>
-          <span className="text-sm text-ink-2">{roster.length} {roster.length === 1 ? 'person' : 'people'}</span>
+          <h1 className="text-2xl font-medium text-ink">Team Directory</h1>
+          <span className="text-xs text-ink-2 mono">{roster.length} members</span>
         </div>
 
         {roster.length === 0 ? (
           <div className="bg-paper-1 border border-rule rounded p-8 text-center">
-            <p className="text-sm text-ink-2">No employees yet. Add team members to get started.</p>
+            <p className="text-sm text-ink-2">No team members found.</p>
           </div>
         ) : (
           <div className="bg-paper-1 border border-rule rounded divide-y divide-rule">
@@ -43,10 +41,10 @@ export default async function TeamPage() {
               <Link
                 key={emp.id}
                 href={`/team/${emp.id}`}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-paper-0 transition-colors duration-120 group"
+                className="flex items-center gap-4 px-5 py-4 hover:bg-paper-0 transition-colors group"
               >
-                <div className="w-9 h-9 rounded-full bg-signal flex items-center justify-center flex-shrink-0">
-                  <span className="text-white text-sm font-medium">
+                <div className="w-10 h-10 rounded-full bg-signal/10 text-signal flex items-center justify-center flex-shrink-0 font-medium text-sm">
+                  <span>
                     {emp.full_name[0]?.toUpperCase() ?? '?'}
                   </span>
                 </div>

@@ -1,3 +1,4 @@
+import { getJwtClaims } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { StatChip, Badge, EmptyState } from '@/components/ui';
 import { MobileHeader } from '@/components/nav';
@@ -18,21 +19,23 @@ const STATUS_BADGE: Record<string, 'approved' | 'pending' | 'rejected' | 'draft'
 };
 
 export default async function DashboardPage() {
+  const claims = await getJwtClaims();
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const name = (user?.user_metadata as Record<string, string>)?.full_name ?? user?.email ?? 'there';
   const firstName = name.split(' ')[0] ?? name;
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   const today = new Date().toISOString().slice(0, 10);
 
-  const [emp] = user && tenantId
-    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
-    : [];
+  const [emp] = await db
+    .select()
+    .from(employees)
+    .where(and(eq(employees.user_id, claims.sub), eq(employees.tenant_id, claims.tenant_id)))
+    .limit(1);
 
   const balances = emp
     ? await db.select().from(balanceProjections)
@@ -41,7 +44,7 @@ export default async function DashboardPage() {
 
   const recentRequests = emp
     ? await db.select().from(leaveRequests)
-        .where(and(eq(leaveRequests.employee_id, emp.id), eq(leaveRequests.tenant_id, tenantId)))
+        .where(and(eq(leaveRequests.employee_id, emp.id), eq(leaveRequests.tenant_id, claims.tenant_id)))
         .orderBy(desc(leaveRequests.created_at)).limit(3)
     : [];
 

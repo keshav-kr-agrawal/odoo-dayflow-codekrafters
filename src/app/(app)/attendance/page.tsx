@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { employees, attendanceDays } from '@/db/schema';
 import { and, eq, gte, lte, desc } from 'drizzle-orm';
@@ -6,13 +6,13 @@ import { MobileHeader } from '@/components/nav';
 import { AttendanceClient } from './attendance-client';
 
 export default async function AttendancePage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
+  const claims = await getJwtClaims();
 
-  const [emp] = user
-    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
-    : [];
+  const [emp] = await db
+    .select()
+    .from(employees)
+    .where(and(eq(employees.user_id, claims.sub), eq(employees.tenant_id, claims.tenant_id)))
+    .limit(1);
 
   const today = new Date().toISOString().slice(0, 10);
   const monthStart = today.slice(0, 8) + '01';
@@ -21,7 +21,7 @@ export default async function AttendancePage() {
     ? await db.select().from(attendanceDays)
         .where(and(
           eq(attendanceDays.employee_id, emp.id),
-          eq(attendanceDays.tenant_id, tenantId),
+          eq(attendanceDays.tenant_id, claims.tenant_id),
           gte(attendanceDays.work_date, monthStart),
           lte(attendanceDays.work_date, today),
         ))
@@ -38,14 +38,12 @@ export default async function AttendancePage() {
         {emp ? (
           <AttendanceClient
             employeeId={emp.id}
-            tenantId={tenantId}
+            tenantId={claims.tenant_id}
             todayRecord={todayRecord ?? null}
             records={records}
           />
         ) : (
-          <div className="bg-paper-1 border border-rule rounded p-8 text-center">
-            <p className="text-sm text-ink-2">Employee record not found. Contact your HR admin.</p>
-          </div>
+          <p className="text-sm text-ink-2">Employee record not found.</p>
         )}
       </div>
     </>

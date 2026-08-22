@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { employees, leavePolicies, balanceProjections } from '@/db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
@@ -6,24 +6,25 @@ import { MobileHeader } from '@/components/nav';
 import { LeaveRequestForm } from './leave-request-form';
 
 export default async function NewRequestPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
+  const claims = await getJwtClaims();
 
-  const [emp] = user
-    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
-    : [];
+  const [emp] = await db
+    .select()
+    .from(employees)
+    .where(and(eq(employees.user_id, claims.sub), eq(employees.tenant_id, claims.tenant_id)))
+    .limit(1);
 
-  const policies = tenantId
-    ? await db.select().from(leavePolicies).where(and(eq(leavePolicies.tenant_id, tenantId), isNull(leavePolicies.effective_to)))
-    : [];
+  const policies = await db
+    .select()
+    .from(leavePolicies)
+    .where(and(eq(leavePolicies.tenant_id, claims.tenant_id), isNull(leavePolicies.effective_to)));
 
   const today = new Date().toISOString().slice(0, 10);
 
   // Fetch current balances
   const balances = emp
     ? await db.select().from(balanceProjections)
-        .where(and(eq(balanceProjections.subject_id, emp.id), eq(balanceProjections.tenant_id, tenantId), eq(balanceProjections.as_of, today)))
+        .where(and(eq(balanceProjections.subject_id, emp.id), eq(balanceProjections.tenant_id, claims.tenant_id), eq(balanceProjections.as_of, today)))
     : [];
 
   const balanceMap = new Map(balances.map(b => [b.account, b.balance]));
@@ -36,7 +37,7 @@ export default async function NewRequestPage() {
         {emp ? (
           <LeaveRequestForm
             employeeId={emp.id}
-            tenantId={tenantId}
+            tenantId={claims.tenant_id}
             policies={policies.map(p => ({
               id: p.id,
               account: p.account,

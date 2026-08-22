@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { employees, payslips } from '@/db/schema';
 import { and, eq, desc } from 'drizzle-orm';
@@ -8,17 +8,17 @@ import Link from 'next/link';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 export default async function PayslipsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
+  const claims = await getJwtClaims();
 
-  const [emp] = user
-    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
-    : [];
+  const [emp] = await db
+    .select()
+    .from(employees)
+    .where(and(eq(employees.user_id, claims.sub), eq(employees.tenant_id, claims.tenant_id)))
+    .limit(1);
 
   const slips = emp
     ? await db.select().from(payslips)
-        .where(and(eq(payslips.employee_id, emp.id), eq(payslips.tenant_id, tenantId)))
+        .where(and(eq(payslips.employee_id, emp.id), eq(payslips.tenant_id, claims.tenant_id)))
         .orderBy(desc(payslips.period_year), desc(payslips.period_month))
     : [];
 
@@ -29,33 +29,29 @@ export default async function PayslipsPage() {
         <h1 className="text-2xl font-medium text-ink mb-6">Payslips</h1>
         {slips.length === 0 ? (
           <div className="bg-paper-1 border border-rule rounded p-8 text-center">
-            <p className="text-sm text-ink-2">No payslips yet. They appear here once payroll is processed.</p>
+            <p className="text-sm text-ink-2">No payslips available yet. Once your HR processes payroll, your slips will appear here.</p>
           </div>
         ) : (
           <div className="bg-paper-1 border border-rule rounded divide-y divide-rule">
             {slips.map((slip) => (
-              <Link
-                key={slip.id}
-                href={`/payslips/${slip.id}`}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-paper-0 transition-colors duration-120 group"
-              >
-                <div className="flex-1 min-w-0">
+              <div key={slip.id} className="flex items-center justify-between px-5 py-4">
+                <div>
                   <p className="text-sm font-medium text-ink">
-                    {MONTHS[(slip.period_month ?? 1) - 1]} {slip.period_year}
+                    {MONTHS[slip.period_month - 1]} {slip.period_year}
                   </p>
-                  <p className="text-xs text-ink-2 mono mt-0.5">
-                    {slip.paid_days}/{slip.working_days} days paid
-                    {slip.lop_days > 0 && ` · LOP: ${slip.lop_days}`}
+                  <p className="text-xs text-ink-2 mt-0.5 mono">
+                    Gross ₹{Number(slip.gross).toLocaleString('en-IN')} · Deductions ₹{Number(slip.deductions).toLocaleString('en-IN')}
                   </p>
                 </div>
-                <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-medium text-ink mono">₹{Number(slip.net).toLocaleString('en-IN')}</p>
-                  <p className="text-xs text-ink-2">net</p>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-medium text-ink mono">
+                    ₹{Number(slip.net).toLocaleString('en-IN')}
+                  </span>
+                  <Link href={`/payslips/${slip.id}`} className="text-xs text-signal hover:underline">
+                    View
+                  </Link>
                 </div>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-ink-2 group-hover:text-ink transition-colors flex-shrink-0" aria-hidden>
-                  <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
+              </div>
             ))}
           </div>
         )}

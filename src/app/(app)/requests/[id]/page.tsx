@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { leaveRequests, employees } from '@/db/schema';
 import { and, eq } from 'drizzle-orm';
@@ -21,69 +21,59 @@ interface Props { params: Promise<{ id: string }> }
 
 export default async function RequestDetailPage({ params }: Props) {
   const { id } = await params;
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
-  const role = (user?.user_metadata as Record<string, string>)?.role ?? 'employee';
-  const isAdmin = role === 'hr_officer' || role === 'admin';
+  const claims = await getJwtClaims();
 
   const [req] = await db.select().from(leaveRequests)
-    .where(and(eq(leaveRequests.id, id), eq(leaveRequests.tenant_id, tenantId)))
-    .limit(1);
-
+    .where(and(eq(leaveRequests.id, id), eq(leaveRequests.tenant_id, claims.tenant_id))).limit(1);
   if (!req) notFound();
 
   const [emp] = await db.select().from(employees).where(eq(employees.id, req.employee_id)).limit(1);
 
-  const verdict = req.verdict as Record<string, unknown> | null;
-
   return (
     <>
-      <MobileHeader title="Leave Request" />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-3 mb-6">
-          <h1 className="text-2xl font-medium text-ink">{ACCOUNT_LABELS[req.account] ?? req.account}</h1>
-          <Badge status={STATUS_BADGE[req.status] ?? 'draft'} />
-        </div>
-
-        <div className="bg-paper-1 border border-rule rounded divide-y divide-rule mb-6">
-          <Row label="Employee" value={emp?.full_name ?? req.employee_id} />
-          <Row label="From" value={req.from_date} mono />
-          <Row label="To" value={req.to_date} mono />
-          <Row label="Days" value={`${req.days}${req.half_day ? ` (${req.half_day} half)` : ''}`} />
-          {req.reason && <Row label="Reason" value={req.reason} />}
-          {req.rejection_note && <Row label="Rejection note" value={req.rejection_note} />}
-          <Row label="Submitted" value={req.created_at.slice(0, 16).replace('T', ' ')} mono />
-        </div>
-
-        {verdict && (
-          <div className={`rounded p-4 text-sm border mb-6 ${verdict['eligible'] ? 'bg-[#E8F3EF] border-signal' : 'bg-[#F9EDED] border-flag'}`}>
-            <p className={`font-medium ${verdict['eligible'] ? 'text-signal' : 'text-flag'}`}>
-              Policy verdict: {verdict['eligible'] ? 'Eligible' : 'Not eligible at submission'}
-            </p>
-            {(verdict['warnings'] as string[] | undefined)?.map((w, i) => (
-              <p key={i} className="text-xs mt-1 text-ink-2">· {w}</p>
-            ))}
+      <MobileHeader title="Request Detail" />
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="bg-paper-1 border border-rule rounded p-6">
+          <div className="flex items-center justify-between border-b border-rule pb-4 mb-4">
+            <div>
+              <h1 className="text-xl font-medium text-ink">
+                {ACCOUNT_LABELS[req.account] ?? req.account}
+              </h1>
+              <p className="text-xs text-ink-2 mt-0.5">{emp?.full_name ?? 'Employee'} · {emp?.employee_code}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Badge status={STATUS_BADGE[req.status] ?? 'draft'} />
+              <RequestActions requestId={req.id} />
+            </div>
           </div>
-        )}
 
-        {isAdmin && req.status === 'pending' && (
-          <RequestActions requestId={req.id} />
-        )}
+          <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+            <div>
+              <span className="text-xs text-ink-2 block">From</span>
+              <span className="text-ink mono">{req.from_date}</span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-2 block">To</span>
+              <span className="text-ink mono">{req.to_date}</span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-2 block">Total days</span>
+              <span className="text-ink">{req.days} days</span>
+            </div>
+            <div>
+              <span className="text-xs text-ink-2 block">Half day</span>
+              <span className="text-ink">{req.half_day ? `Yes (${req.half_day})` : 'No'}</span>
+            </div>
+          </div>
 
-        {req.ledger_entry_id && (
-          <p className="text-xs text-ink-2 mt-4">Ledger entry #{req.ledger_entry_id}</p>
-        )}
+          {req.reason && (
+            <div className="border-t border-rule pt-4">
+              <span className="text-xs text-ink-2 block mb-1">Reason</span>
+              <p className="text-sm text-ink bg-paper-0 p-3 rounded border border-rule">{req.reason}</p>
+            </div>
+          )}
+        </div>
       </div>
     </>
-  );
-}
-
-function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
-  return (
-    <div className="flex items-center justify-between px-5 py-3">
-      <span className="text-xs text-ink-2">{label}</span>
-      <span className={`text-sm text-ink ${mono ? 'mono' : ''}`}>{value}</span>
-    </div>
   );
 }

@@ -1,7 +1,7 @@
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getJwtClaims } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { employees, employmentFacts, balanceProjections } from '@/db/schema';
-import { and, eq, isNull, desc } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { MobileHeader } from '@/components/nav';
 import { Badge } from '@/components/ui';
 
@@ -13,13 +13,13 @@ const ACCOUNT_LABELS: Record<string, string> = {
 };
 
 export default async function ProfilePage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
+  const claims = await getJwtClaims();
 
-  const [emp] = user
-    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
-    : [];
+  const [emp] = await db
+    .select()
+    .from(employees)
+    .where(and(eq(employees.user_id, claims.sub), eq(employees.tenant_id, claims.tenant_id)))
+    .limit(1);
 
   const facts = emp
     ? await db.select().from(employmentFacts)
