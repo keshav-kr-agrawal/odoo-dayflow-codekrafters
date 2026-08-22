@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { Sidebar, BottomNav } from '@/components/nav';
+import { KeyboardShortcuts } from '@/components/keyboard-shortcuts';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const supabase = await createSupabaseServerClient();
@@ -24,6 +25,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Mobile bottom navigation */}
       <BottomNav />
+
+      <KeyboardShortcuts />
     </div>
   );
 }

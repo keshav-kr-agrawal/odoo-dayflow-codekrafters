@@ -1,14 +1,21 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { StatChip, Badge, EmptyState } from '@/components/ui';
 import { MobileHeader } from '@/components/nav';
+import { db } from '@/lib/db';
+import { employees, balanceProjections, leaveRequests } from '@/db/schema';
+import { and, eq, desc } from 'drizzle-orm';
 
-// Placeholder balances — real values come from ledger fold in Phase 3+
-const PLACEHOLDER_BALANCES = [
-  { label: 'Casual leave', value: '0.0', unit: 'days', tone: 'neutral' as const },
-  { label: 'Sick leave',   value: '0.0', unit: 'days', tone: 'neutral' as const },
-  { label: 'Earned leave', value: '0.0', unit: 'days', tone: 'neutral' as const },
-  { label: 'Comp-off',     value: '0.0', unit: 'days', tone: 'neutral' as const },
-];
+const ACCOUNT_LABELS: Record<string, string> = {
+  'leave:casual':  'Casual leave',
+  'leave:sick':    'Sick leave',
+  'leave:earned':  'Earned leave',
+  'leave:compoff': 'Comp-off',
+};
+
+const STATUS_BADGE: Record<string, 'approved' | 'pending' | 'rejected' | 'draft'> = {
+  approved: 'approved', pending: 'pending', rejected: 'rejected', draft: 'draft',
+  cancelled: 'rejected', withdrawn: 'rejected',
+};
 
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
@@ -16,9 +23,27 @@ export default async function DashboardPage() {
 
   const name = (user?.user_metadata as Record<string, string>)?.full_name ?? user?.email ?? 'there';
   const firstName = name.split(' ')[0] ?? name;
+  const tenantId = (user?.user_metadata as Record<string, string>)?.tenant_id ?? '';
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const [emp] = user && tenantId
+    ? await db.select().from(employees).where(and(eq(employees.user_id, user.id), eq(employees.tenant_id, tenantId))).limit(1)
+    : [];
+
+  const balances = emp
+    ? await db.select().from(balanceProjections)
+        .where(and(eq(balanceProjections.subject_id, emp.id), eq(balanceProjections.as_of, today)))
+    : [];
+
+  const recentRequests = emp
+    ? await db.select().from(leaveRequests)
+        .where(and(eq(leaveRequests.employee_id, emp.id), eq(leaveRequests.tenant_id, tenantId)))
+        .orderBy(desc(leaveRequests.created_at)).limit(3)
+    : [];
 
   return (
     <>
@@ -42,14 +67,25 @@ export default async function DashboardPage() {
           <h2 className="text-xs font-medium text-ink-2 uppercase tracking-wider mb-3">
             Leave balances
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {PLACEHOLDER_BALANCES.map((b) => (
-              <StatChip key={b.label} {...b} />
-            ))}
-          </div>
-          <p className="text-xs text-ink-2 mt-2">
-            Connect Supabase to see live balances.
-          </p>
+          {balances.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {balances.map((b) => (
+                <StatChip
+                  key={b.account}
+                  label={ACCOUNT_LABELS[b.account] ?? b.account}
+                  value={parseFloat(b.balance).toFixed(1)}
+                  unit="days"
+                  tone={parseFloat(b.balance) <= 0 ? 'negative' : 'neutral'}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {['Casual leave', 'Sick leave', 'Earned leave', 'Comp-off'].map((label) => (
+                <StatChip key={label} label={label} value="—" unit="days" tone="neutral" />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Quick actions */}
@@ -82,11 +118,25 @@ export default async function DashboardPage() {
             <a href="/requests" className="text-xs text-signal hover:underline">View all</a>
           </div>
           <div className="bg-paper-1 border border-rule rounded">
-            <EmptyState
-              icon={<InboxIcon />}
-              title="No pending requests"
-              body="Your team calendar is clear. Submit a request when you need time off."
-            />
+            {recentRequests.length === 0 ? (
+              <EmptyState
+                icon={<InboxIcon />}
+                title="No pending requests"
+                body="Your team calendar is clear. Submit a request when you need time off."
+              />
+            ) : (
+              <div className="divide-y divide-rule">
+                {recentRequests.map((req) => (
+                  <a key={req.id} href={`/requests/${req.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-paper-0 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-ink">{(req.account.split(':')[1] ?? 'leave').charAt(0).toUpperCase() + (req.account.split(':')[1] ?? 'leave').slice(1)} leave</p>
+                      <p className="text-xs text-ink-2 mono">{req.from_date} · {req.days}d</p>
+                    </div>
+                    <Badge status={STATUS_BADGE[req.status] ?? 'draft'}>{req.status}</Badge>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
