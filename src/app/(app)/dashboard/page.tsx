@@ -132,7 +132,7 @@ export default async function DashboardPage() {
                       <p className="text-sm text-ink">{(req.account.split(':')[1] ?? 'leave').charAt(0).toUpperCase() + (req.account.split(':')[1] ?? 'leave').slice(1)} leave</p>
                       <p className="text-xs text-ink-2 mono">{req.from_date} · {req.days}d</p>
                     </div>
-                    <Badge status={STATUS_BADGE[req.status] ?? 'draft'}>{req.status}</Badge>
+                    <Badge status={STATUS_BADGE[req.status] ?? 'draft'} />
                   </a>
                 ))}
               </div>

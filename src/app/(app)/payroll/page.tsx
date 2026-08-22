@@ -64,7 +64,7 @@ export default async function PayrollPage() {
                       <p className="text-sm font-medium text-ink">
                         {MONTHS[(run.period_month ?? 1) - 1]} {run.period_year}
                       </p>
-                      <Badge status={STATUS_BADGE[run.status] ?? 'draft'}>{run.status}</Badge>
+                      <Badge status={STATUS_BADGE[run.status] ?? 'draft'} />
                     </div>
                     {summary && (
                       <p className="text-xs text-ink-2 mt-0.5">
