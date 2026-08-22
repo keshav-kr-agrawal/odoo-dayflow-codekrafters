@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
-import { Input, Button } from '@/components/ui';
+import { Input, Button, SelectField } from '@/components/ui';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -20,9 +20,9 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  function set(field: keyof typeof form) {
+  function field(key: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+      setForm((prev) => ({ ...prev, [key]: e.target.value }));
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -65,14 +65,19 @@ export default function SignUpPage() {
 
   if (success) {
     return (
-      <div style={{ textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 500, color: 'var(--ink)' }}>
-          Check your inbox
-        </h2>
-        <p style={{ color: 'var(--ink-2)', fontSize: 'var(--text-sm)' }}>
-          We sent a confirmation link to <strong>{form.email}</strong>. Open it to activate your account.
-        </p>
-        <Link href="/sign-in" style={{ color: 'var(--signal)', fontSize: 'var(--text-sm)' }}>
+      <div className="flex flex-col items-center text-center gap-4 py-4">
+        <div className="w-12 h-12 rounded-full bg-[#E8F3EF] flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+            <path d="M4 10l4.5 4.5 7.5-9" stroke="var(--signal)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 className="text-lg font-medium text-ink">Check your inbox</h2>
+          <p className="text-sm text-ink-2 mt-2 max-w-xs">
+            We sent a confirmation link to <strong className="text-ink">{form.email}</strong>. Open it to activate your account.
+          </p>
+        </div>
+        <Link href="/sign-in" className="text-sm text-signal hover:underline mt-2">
           Back to sign in
         </Link>
       </div>
@@ -80,37 +85,88 @@ export default function SignUpPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 500, margin: 0, color: 'var(--ink)' }}>
-        Create account
-      </h2>
-
-      <Input label="Full name" type="text" value={form.fullName} onChange={set('fullName')} required />
-      <Input label="Employee ID" type="text" value={form.employeeCode} onChange={set('employeeCode')} required placeholder="EMP-001" />
-      <Input label="Work email" type="email" value={form.email} onChange={set('email')} required />
-      <Input label="Password" type="password" value={form.password} onChange={set('password')} required />
-      <Input label="Confirm password" type="password" value={form.confirmPassword} onChange={set('confirmPassword')} required error={error} />
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--ink)' }}>
-          Role
-        </label>
-        <select value={form.role} onChange={set('role')} style={{ width: '100%' }}>
-          <option value="employee">Employee</option>
-          <option value="hr_officer">HR Officer</option>
-        </select>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-xl font-medium text-ink">Create account</h1>
+        <p className="text-sm text-ink-2 mt-1">Get started with your workspace.</p>
       </div>
 
-      <Button type="submit" loading={loading} style={{ width: '100%', marginTop: 8 }}>
-        Create account
-      </Button>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Full name"
+            type="text"
+            value={form.fullName}
+            onChange={field('fullName')}
+            required
+            autoComplete="name"
+            placeholder="Priya Sharma"
+          />
+          <Input
+            label="Employee ID"
+            type="text"
+            value={form.employeeCode}
+            onChange={field('employeeCode')}
+            required
+            placeholder="EMP-001"
+          />
+        </div>
 
-      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-2)', textAlign: 'center', margin: 0 }}>
+        <Input
+          label="Work email"
+          type="email"
+          value={form.email}
+          onChange={field('email')}
+          required
+          autoComplete="email"
+          placeholder="you@company.com"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Password"
+            type="password"
+            value={form.password}
+            onChange={field('password')}
+            required
+            autoComplete="new-password"
+            placeholder="Min. 8 characters"
+          />
+          <Input
+            label="Confirm password"
+            type="password"
+            value={form.confirmPassword}
+            onChange={field('confirmPassword')}
+            required
+            autoComplete="new-password"
+            placeholder="Repeat password"
+            error={error}
+          />
+        </div>
+
+        <SelectField
+          label="Role"
+          value={form.role}
+          onChange={field('role')}
+          options={[
+            { value: 'employee', label: 'Employee' },
+            { value: 'hr_officer', label: 'HR Officer' },
+          ]}
+        />
+
+        <Button type="submit" loading={loading} fullWidth className="mt-1">
+          Create account
+        </Button>
+      </form>
+
+      <hr />
+
+      <p className="text-sm text-ink-2 text-center">
         Already registered?{' '}
-        <Link href="/sign-in" style={{ color: 'var(--signal)', textDecoration: 'none' }}>
+        <Link href="/sign-in" className="text-signal hover:underline font-medium">
           Sign in
         </Link>
       </p>
-    </form>
+    </div>
   );
 }
