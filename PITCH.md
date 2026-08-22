@@ -92,6 +92,60 @@ One click generates a **tamper-proof audit package** for any period:
 
 ---
 
+## USP 2: Pre-Lock Payroll Intelligence
+
+**The problem:** Over 40% of Indian companies experience payroll errors every month. They are caught after salaries are paid — meaning you have to reverse transfers, chase employees for refunds, or silently absorb the loss into next month. By then the CA has signed off and the error is compounded.
+
+Every HRMS on the market has some form of variance report — but they all answer the wrong question. They tell you *that* a salary changed. They cannot tell you *why* — because the system that computes payroll doesn't retain the source events that caused the change. Salary was updated in a row. Attendance was edited. Leave was re-approved. The trail is gone.
+
+**Dayflow's Pre-Lock Intelligence Report** runs automatically before every payroll lock and explains every variance from last month traced to its exact source event in the ledger:
+
+```
+Pre-Lock Variance Report — July 2025
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Ravi Sharma        +₹12,400  ↑  Salary revision effective Jul 1
+                                   → fact_id:f7a2, Basic: ₹45K→₹52K
+                                   → approved by: Meera (HR)
+
+  Priya Nair         −₹6,200   ↓  2 LOP days
+                                   → Jun 18 (absent), Jun 24 (absent)
+                                   → attendance source: self-marked
+
+  Kiran Desai        −₹3,100   ↓  1 LOP day + 0.5 half-day
+                                   → ledger entries: #8821, #8834
+
+  Arjun Patel         ₹0        ·  No change — verify? Last month
+                                   had ₹4,200 performance bonus.
+
+  NEW  Sneha Kulkarni  ₹38,500  ✦  New joiner Jul 15, prorated 11/22 days
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Total variance from last month: +₹41,600  (4.2%)
+  Unexplained variances: 0
+  ⚠  1 item requires your review before locking.
+```
+
+Every line is traceable. Every number links to a ledger entry, a salary fact, or an attendance record. Unexplained variances — where Dayflow cannot find a source event — are flagged before you lock, not after the bank transfer.
+
+**This is structurally impossible in any mutable HRMS** because it requires:
+- Frozen historical payslips to compare against (mutable HRMS: overwritten)
+- Source-traced salary facts with effective dates (mutable HRMS: rows updated)
+- Immutable attendance records (mutable HRMS: editable by admins)
+- An append-only ledger connecting all three (mutable HRMS: doesn't exist)
+
+**Bonus: 2-Day F&F Compliance**
+
+Under Section 17(2) of the Code on Wages (effective November 2025), full and final settlement must be completed within **2 working days** of exit. Penalty: ₹50,000 for first offence. Companies without standardised policies face 40–60% more F&F disputes.
+
+When an employee exits, Dayflow's F&F calculator reads directly from the ledger:
+- Leave encashment = fold ledger entries as of last working day → no guessing the balance
+- Salary for proration = the active salary fact on that exact date → no ambiguity
+- LOP deductions = attendance absences in the final month → already calculated
+- Output: a one-page settlement statement ready in under 60 seconds, with every figure sourced
+
+No spreadsheet. No manual reconstruction. No missed 2-day deadline.
+
+---
+
 ## What This Costs Without Dayflow
 
 | Scenario | Typical Outcome | Cost |
@@ -100,7 +154,9 @@ One click generates a **tamper-proof audit package** for any period:
 | Labour court, no wage history proof | Compensation order + legal fees | ₹2–8L |
 | IT audit, TDS computation unclear | Interest 1%/month + scrutiny assessment | ₹1–5L |
 | Wage Code violation (wrong basic structure) | Fine per employee per month | ₹50K–2L |
-| **Total annual exposure (30–50 employees)** | | **₹5–20L/year** |
+| Payroll reversal after error caught post-transfer | Ops cost + employee trust damage | ₹20–80K/incident |
+| F&F delayed beyond 2 working days | ₹50K first offence + dispute costs | ₹50K–3L |
+| **Total annual exposure (30–50 employees)** | | **₹8–25L/year** |
 
 **Dayflow's annual fee for a 50-person company: a fraction of the first penalty.**
 
@@ -111,7 +167,9 @@ One click generates a **tamper-proof audit package** for any period:
 | Capability | Dayflow | Zoho People | Darwinbox | GreytHR | Keka |
 |---|---|---|---|---|---|
 | Append-only ledger (DB-enforced) | ✅ Core | ❌ | ❌ | ❌ | ❌ |
-| Compliance Snapshot (tamper-proof export) | ✅ USP | ❌ | ❌ | ❌ | ❌ |
+| Compliance Snapshot (tamper-proof export) | ✅ **USP 1** | ❌ | ❌ | ❌ | ❌ |
+| Pre-Lock Variance Intelligence (source-traced) | ✅ **USP 2** | ⚠️ Numbers only | ⚠️ Numbers only | ⚠️ Numbers only | ⚠️ Numbers only |
+| 2-Day F&F Settlement from ledger | ✅ | ❌ Manual | ❌ Manual | ⚠️ Partial | ❌ Manual |
 | Time-travel balance queries | ✅ Native | ❌ | ❌ | ❌ | ❌ |
 | Effective-dated salary/policy history | ✅ | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial |
 | Payroll frozen & traceable to inputs | ✅ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
@@ -128,6 +186,8 @@ One click generates a **tamper-proof audit package** for any period:
 - **Leave** — Per-type configurable policies (accrual, carry-forward, sandwich rule, LOP conversion), real-time balance, approval workflow, ledger integration on approval.
 - **Attendance** — Offline-capable check-in/out via localStorage queue, regularisation with actor trail, monthly heatmap.
 - **Payroll** — Draft → Lock → Process → Frozen payslips. LOP auto-calculated from attendance absences. Full earnings/deductions breakdown per payslip.
+- **Pre-Lock Variance Intelligence** — Source-traced variance report before every lock. Zero unexplained differences before money moves.
+- **2-Day F&F Calculator** — Ledger-sourced settlement: leave balance, prorated salary, LOP deductions. One-page output in under 60 seconds.
 - **Policy Engine** — Pure evaluator function: no black-box logic, fully testable with golden fixtures. Policy changes version-controlled, not overwritten.
 - **Compliance Snapshot** — Tamper-proof audit package for any period. EPFO-ready, CA-ready, court-ready.
 - **API + Webhooks** — REST endpoints with API key auth + outbox-backed webhook delivery. All tiers.
