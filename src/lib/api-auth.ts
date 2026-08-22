@@ -30,7 +30,7 @@ export async function authenticateApiRequest(req: NextRequest): Promise<ApiConte
     });
   }
 
-  return { tenantId, employeeId, role };
+  return { tenantId, employeeId: employeeId ?? '', role };
 }
 
 export function isApiError(v: ApiContext | Response): v is Response {
@@ -44,7 +44,7 @@ export function jsonOk(data: unknown, status = 200): Response {
   });
 }
 
-export function jsonError(message: string, status: number): Response {
+export function jsonError(message: string, status = 400): Response {
   return new Response(JSON.stringify({ error: message }), {
     status,
     headers: { 'Content-Type': 'application/json' },

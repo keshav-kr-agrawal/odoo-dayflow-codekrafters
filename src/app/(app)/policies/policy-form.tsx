@@ -60,7 +60,7 @@ export function PolicyForm({ tenantId, existing }: Props) {
       accrual: {
         method: accrualMethod as 'fixed' | 'prorated',
         days_per_year: Number(daysPerYear) || 0,
-        credit_on: creditOn,
+        credit_on: creditOn as NonNullable<PolicyRules['accrual']>['credit_on'],
       },
       carry_forward: {
         allowed: carryAllowed,

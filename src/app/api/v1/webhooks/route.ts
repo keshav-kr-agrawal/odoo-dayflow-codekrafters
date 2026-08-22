@@ -37,8 +37,7 @@ export async function POST(req: NextRequest) {
     },
   }).returning();
 
-  if (!job) throw new Error('Insert failed');
-
+  if (!job) return jsonError('Failed to register webhook', 500);
   return jsonOk({ message: 'Webhook registration queued', job_id: String(job.id) }, 201);
 }
 

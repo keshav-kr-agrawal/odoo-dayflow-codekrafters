@@ -1,8 +1,9 @@
 -- Custom Access Token Hook
--- Run this in the Supabase SQL editor, then register in:
--- Supabase Dashboard → Authentication → Hooks → Custom Access Token
+-- Created in public schema for Supabase Auth Hooks
+-- Register in: Supabase Dashboard → Authentication → Hooks → Custom Access Token Hook
+-- Function: public.custom_access_token_hook
 
-create or replace function auth.custom_access_token_hook(event jsonb)
+create or replace function public.custom_access_token_hook(event jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -44,6 +45,6 @@ end;
 $$;
 
 -- Grant the hook permission to read these tables
-grant execute on function auth.custom_access_token_hook to supabase_auth_admin;
+grant execute on function public.custom_access_token_hook to supabase_auth_admin;
 grant select on public.employees to supabase_auth_admin;
 grant select on public.employee_roles to supabase_auth_admin;

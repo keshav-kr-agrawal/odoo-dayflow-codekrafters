@@ -1,6 +1,6 @@
-import { eq } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import { db } from './db';
-import { employees } from '@/db/schema';
+import { employees, tenants, employeeRoles } from '@/db/schema';
 import { createSupabaseServerClient } from './supabase/server';
 
 export class UnauthorizedError extends Error {
@@ -26,19 +26,90 @@ export async function getJwtClaims(): Promise<JwtClaims> {
     throw new UnauthorizedError('Not authenticated');
   }
 
-  const claims = user.user_metadata as Partial<JwtClaims>;
+  // 1. Find employee row linked to this Supabase user_id
+  let [emp] = await db
+    .select()
+    .from(employees)
+    .where(eq(employees.user_id, user.id))
+    .limit(1);
 
-  if (!claims.tenant_id || !claims.employee_id) {
-    throw new UnauthorizedError('Missing JWT claims — sign in again');
+  // 2. Auto-provision tenant & employee row if user is newly registered
+  if (!emp) {
+    let [tenant] = await db.select().from(tenants).limit(1);
+    if (!tenant) {
+      const [newTenant] = await db
+        .insert(tenants)
+        .values({ name: 'Dayflow Workspace', plan: 'starter' })
+        .returning();
+      tenant = newTenant;
+    }
+    if (!tenant) {
+      throw new UnauthorizedError('Failed to initialize tenant');
+    }
+
+    const metadata = (user.user_metadata || {}) as Record<string, string>;
+    const fullName = metadata.full_name || user.email?.split('@')[0] || 'Employee';
+    const employeeCode = metadata.employee_code || `EMP-${Math.floor(1000 + Math.random() * 9000)}`;
+    const role = (metadata.role as 'employee' | 'hr_officer' | 'manager' | 'admin') || 'employee';
+
+    const [newEmp] = await db
+      .insert(employees)
+      .values({
+        tenant_id: tenant.id,
+        user_id: user.id,
+        employee_code: employeeCode,
+        email: user.email || '',
+        full_name: fullName,
+        status: 'active',
+        permissions_version: 1,
+      })
+      .returning();
+    emp = newEmp;
+
+    if (!emp) {
+      throw new UnauthorizedError('Failed to initialize employee');
+    }
+
+    await db.insert(employeeRoles).values({
+      employee_id: emp.id,
+      role: role,
+    });
   }
 
-  return {
+  // 3. Find active role
+  const [activeRoleRow] = await db
+    .select({ role: employeeRoles.role })
+    .from(employeeRoles)
+    .where(and(eq(employeeRoles.employee_id, emp.id), isNull(employeeRoles.revoked_at)))
+    .limit(1);
+
+  const role = activeRoleRow?.role || (user.user_metadata?.role as string) || 'employee';
+
+  const claims: JwtClaims = {
     sub: user.id,
-    tenant_id: claims.tenant_id,
-    employee_id: claims.employee_id,
-    role: claims.role ?? 'employee',
-    permissions_version: claims.permissions_version ?? 1,
+    tenant_id: emp.tenant_id,
+    employee_id: emp.id,
+    role: role,
+    permissions_version: emp.permissions_version,
   };
+
+  // Sync user_metadata if claims are missing
+  if (
+    user.user_metadata?.tenant_id !== claims.tenant_id ||
+    user.user_metadata?.employee_id !== claims.employee_id
+  ) {
+    await supabase.auth.updateUser({
+      data: {
+        ...user.user_metadata,
+        tenant_id: claims.tenant_id,
+        employee_id: claims.employee_id,
+        role: claims.role,
+        permissions_version: claims.permissions_version,
+      },
+    });
+  }
+
+  return claims;
 }
 
 /**
