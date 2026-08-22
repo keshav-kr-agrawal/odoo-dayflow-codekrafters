@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌿 Dayflow — Enterprise HR & Workforce Management Platform
 
-## Getting Started
+[![Next.js](https://img.shields.io/badge/Next.js-16.3-black?logo=next.js)](https://nextjs.org/)
+[![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-C5F74F?logo=drizzle)](https://orm.drizzle.team/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase)](https://supabase.com/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38BDF8?logo=tailwindcss)](https://tailwindcss.com/)
+[![Tests](https://img.shields.io/badge/Tests-14%20Passed-brightgreen)](https://vitest.dev/)
 
-First, run the development server:
+**Dayflow** is a modern, high-performance HR Management System (HRMS) built for enterprise workforce management, automated payroll, real-time attendance tracking, and immutable leave ledger auditing.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🚀 Key Features
+
+### 🏢 Employee Self-Service
+- **Today Dashboard**: Live shift status tracking, leave balance stat chips, and quick action shortcuts.
+- **Real-Time Attendance**: Clock in/out with automatic work duration calculations and regularisation requests.
+- **Time Off Requests**: Submit leave requests (Casual, Sick, Earned, Comp-off) with instant policy validation.
+- **Itemized Payslips**: View monthly breakdown of earnings, deductions, gross pay, and net pay.
+- **Employee Profile**: Personal employment history, designation timeline, and manager hierarchy.
+
+### 🛡️ HR Administration & Compliance
+- **Role-Based Access Control (RBAC)**: Hierarchical permissions (`employee` $\rightarrow$ `manager` $\rightarrow$ `hr_officer` $\rightarrow$ `admin`).
+- **Append-Only Ledger**: Immutable database rules (`ledger_no_update`, `ledger_no_delete`) enforcing audit integrity.
+- **Policy Engine**: Configurable accrual methods (Fixed/Prorated), carry-forward caps, and negative deficit rules.
+- **Automated Payroll**: Initiate, lock, and process monthly payroll runs with headcount summary calculation.
+- **Background Job Outbox**: Outbox drain queue powered by `pg_cron` for webhooks and automated background jobs.
+
+---
+
+## 🏗️ Architecture & Tech Stack
+
+```
+           ┌─────────────────────────────────────────┐
+           │        Next.js 16 (Turbopack)           │
+           │      App Router & Server Actions        │
+           └────────────────────┬────────────────────┘
+                                │
+                 ┌──────────────┴──────────────┐
+                 ▼                             ▼
+       ┌───────────────────┐         ┌───────────────────┐
+       │   Supabase Auth   │         │    Drizzle ORM    │
+       │    JWT Claims     │         │ PostgreSQL Pooler │
+       └───────────────────┘         └─────────┬─────────┘
+                                               │
+                                               ▼
+                                     ┌───────────────────┐
+                                     │  Supabase Cloud   │
+                                     │ PostgreSQL + RLS  │
+                                     └───────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Framework**: Next.js 16.3.2 (App Router & Turbopack)
+- **Database**: PostgreSQL (Hosted on Supabase)
+- **ORM**: Drizzle ORM `0.45` & Drizzle Kit `0.31`
+- **Auth**: Supabase SSR (`@supabase/ssr`) with automatic tenant/employee auto-provisioning
+- **Testing**: Vitest (`vitest run`) for ledger calculations & golden fixtures
+- **Styling**: TailwindCSS v4 with custom enterprise design tokens
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ⚡ Quick Start
 
-## Learn More
+### 1. Prerequisites
+- Node.js `>= 20.0.0`
+- npm `>= 10.0.0`
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Installation
+```bash
+# Clone the repository
+git clone https://github.com/keshav-kr-agrawal/odoo-dayflow-codekrafters.git
+cd odoo-dayflow-codekrafters
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Install dependencies
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Environment Setup
+Create a `.env.local` file in the root directory:
 
-## Deploy on Vercel
+```env
+# Supabase Connections
+DATABASE_URL="postgres://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres"
+DIRECT_URL="postgres://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres"
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Supabase Auth Credentials
+NEXT_PUBLIC_SUPABASE_URL="https://[ref].supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Outbox Job Secret
+JOBS_DRAIN_SECRET="your-32-byte-hex-secret"
+```
+
+### 4. Database Migrations
+Apply Drizzle table migrations to your database:
+```bash
+npm run db:migrate
+```
+
+### 5. Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 🧪 Testing & Verification
+
+Run the automated test suite covering ledger calculations, golden fixtures, and property rules:
+
+```bash
+# Run unit tests
+npm run test
+
+# Run production build check
+npm run build
+```
+
+---
+
+## 📂 Project Structure
+
+```
+├── drizzle/              # Drizzle SQL migration files
+├── src/
+│   ├── app/
+│   │   ├── (app)/        # Protected application routes (Dashboard, Requests, Team, etc.)
+│   │   ├── (auth)/       # Auth pages (Sign-in, Sign-up, MFA)
+│   │   └── api/          # REST endpoints & outbox drain handlers
+│   ├── components/       # Enterprise UI components (StatChip, Badge, Card, Sidebar)
+│   ├── db/
+│   │   └── schema/       # Drizzle schema definitions (Employees, Ledger, Payroll, etc.)
+│   └── lib/              # Auth provisioner, policy evaluator, & DB connection pool
+├── supabase/             # Supabase SQL scripts (auth-hook, rls-policies, setup-cron)
+└── DEPLOY.md             # Complete step-by-step production deployment guide
+```
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](LICENSE).
