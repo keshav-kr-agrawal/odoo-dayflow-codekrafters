@@ -18,6 +18,7 @@ interface Props {
   tenantId: string;
   policies: Policy[];
   balanceMap: Record<string, string>;
+  defaultAccount?: string;
 }
 
 const ACCOUNT_LABELS: Record<string, string> = {
@@ -42,11 +43,11 @@ function workingDaysBetween(from: string, to: string): number {
   return count;
 }
 
-export function LeaveRequestForm({ employeeId, tenantId, policies, balanceMap }: Props) {
+export function LeaveRequestForm({ employeeId, tenantId, policies, balanceMap, defaultAccount }: Props) {
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [account, setAccount]         = useState(policies[0]?.account ?? '');
+  const [account, setAccount]         = useState(defaultAccount || (policies[0]?.account ?? ''));
   const [fromDate, setFromDate]       = useState(today);
   const [toDate, setToDate]           = useState(today);
   const [halfDay, setHalfDay]         = useState('');

@@ -5,7 +5,13 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { MobileHeader } from '@/components/nav';
 import { LeaveRequestForm } from './leave-request-form';
 
-export default async function NewRequestPage() {
+interface PageProps {
+  searchParams: Promise<Record<string, string>>;
+}
+
+export default async function NewRequestPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const defaultAccount = params['account'] ?? '';
   const claims = await getJwtClaims();
 
   const [emp] = await db
@@ -21,7 +27,6 @@ export default async function NewRequestPage() {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  // Fetch current balances
   const balances = emp
     ? await db.select().from(balanceProjections)
         .where(and(eq(balanceProjections.subject_id, emp.id), eq(balanceProjections.tenant_id, claims.tenant_id), eq(balanceProjections.as_of, today)))
@@ -38,6 +43,7 @@ export default async function NewRequestPage() {
           <LeaveRequestForm
             employeeId={emp.id}
             tenantId={claims.tenant_id}
+            defaultAccount={defaultAccount}
             policies={policies.map(p => ({
               id: p.id,
               account: p.account,

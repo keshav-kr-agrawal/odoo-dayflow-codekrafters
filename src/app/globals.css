@@ -2,17 +2,14 @@
 
 /* ── Design tokens → Tailwind theme ────────────────────────────────────── */
 @theme {
-  --color-paper-0:  #F4F6F5;
-  --color-paper-1:  #FFFFFF;
-  --color-rule:     #E2E7E4;
-  --color-ink:      #0F1715;
-  --color-ink-2:    #4A5551;
-  --color-signal:   #0D5C46;
-  --color-signal-light: #E6F4EE;
-  --color-pending:  #B45309;
-  --color-pending-light: #FEF3C7;
-  --color-flag:     #BE123C;
-  --color-flag-light: #FFE4E6;
+  --color-paper-0:  #F2F4F3;
+  --color-paper-1:  #FBFCFB;
+  --color-rule:     #DDE2E0;
+  --color-ink:      #14201C;
+  --color-ink-2:    #56635E;
+  --color-signal:   #1F5C48;
+  --color-pending:  #A9741A;
+  --color-flag:     #8C2F2F;
 
   --font-sans:  var(--font-instrument-sans), system-ui, sans-serif;
   --font-mono:  var(--font-geist-mono), 'Courier New', monospace;
@@ -24,44 +21,43 @@
   --text-xl:    1.5rem;    /* 24px */
   --text-2xl:   2rem;      /* 32px */
 
-  --radius-sm: 6px;
-  --radius:    8px;
-  --radius-lg: 12px;
+  --radius-sm: 4px;
+  --radius:    4px;
 }
 
 /* ── CSS custom props (also used in non-Tailwind contexts) ─────────────── */
 :root {
-  --paper-0:  #F4F6F5;
-  --paper-1:  #FFFFFF;
-  --rule:     #E2E7E4;
-  --ink:      #0F1715;
-  --ink-2:    #4A5551;
-  --signal:   #0D5C46;
-  --pending:  #B45309;
-  --flag:     #BE123C;
+  --paper-0:  #F2F4F3;
+  --paper-1:  #FBFCFB;
+  --rule:     #DDE2E0;
+  --ink:      #14201C;
+  --ink-2:    #56635E;
+  --signal:   #1F5C48;
+  --pending:  #A9741A;
+  --flag:     #8C2F2F;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper-0: #0C100E;
-    --paper-1: #141A18;
-    --rule:    #222B28;
-    --ink:     #ECF1EE;
-    --ink-2:   #8E9E98;
-    --signal:  #10B981;
-    --pending: #F59E0B;
-    --flag:    #F43F5E;
+    --paper-0: #0F1412;
+    --paper-1: #161C1A;
+    --rule:    #2A3330;
+    --ink:     #E6EBE8;
+    --ink-2:   #94A29C;
+    --signal:  #2D7A60;
+    --pending: #C28B30;
+    --flag:    #A84040;
   }
 
   @theme {
-    --color-paper-0: #0C100E;
-    --color-paper-1: #141A18;
-    --color-rule:    #222B28;
-    --color-ink:     #ECF1EE;
-    --color-ink-2:   #8E9E98;
-    --color-signal:  #10B981;
-    --color-pending: #F59E0B;
-    --color-flag:    #F43F5E;
+    --color-paper-0: #0F1412;
+    --color-paper-1: #161C1A;
+    --color-rule:    #2A3330;
+    --color-ink:     #E6EBE8;
+    --color-ink-2:   #94A29C;
+    --color-signal:  #2D7A60;
+    --color-pending: #C28B30;
+    --color-flag:    #A84040;
   }
 }
 
@@ -92,7 +88,7 @@ a {
   color: var(--signal);
   text-decoration: none;
 }
-a:hover { text-decoration: none; }
+a:hover { text-decoration: underline; }
 
 /* ── Monospace — all numerals, amounts, IDs, times ─────────────────────── */
 .mono, [data-mono], code {
@@ -100,19 +96,29 @@ a:hover { text-decoration: none; }
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Enterprise Cards & Surfaces ────────────────────────────────────────── */
-.hr-card {
-  background: var(--paper-1);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg, 12px);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-  transition: all 180ms ease-out;
+/* ── Structural hairlines ───────────────────────────────────────────────── */
+hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 0;
 }
 
-.hr-card-hover:hover {
-  border-color: rgba(13, 92, 70, 0.3);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+th {
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* ── Form controls ──────────────────────────────────────────────────────── */
@@ -120,31 +126,31 @@ input, select, textarea {
   display: block;
   width: 100%;
   border: 1px solid var(--rule);
-  border-radius: var(--radius, 8px);
+  border-radius: 4px;
   background: var(--paper-1);
   color: var(--ink);
-  padding: 9px 14px;
+  padding: 9px 12px;
   font-size: var(--text-base);
   outline: none;
-  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
   appearance: none;
 }
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--signal);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 15%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 12%, transparent);
 }
 
 input::placeholder, textarea::placeholder {
   color: var(--ink-2);
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5551' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2356635E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 38px;
+  background-position: right 12px center;
+  padding-right: 36px;
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────────────────── */
@@ -152,16 +158,13 @@ select {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
 
-/* ── Motion & Animation ─────────────────────────────────────────────────── */
+/* ── Motion ─────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-in {
-    animation: fadeIn 180ms ease-out;
+    animation: fadeIn 200ms ease-out;
   }
   .animate-slide-up {
     animation: slideUp 200ms ease-out;
-  }
-  .animate-pulse-subtle {
-    animation: pulseSubtle 2s infinite ease-in-out;
   }
 }
 
@@ -171,11 +174,30 @@ select {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulseSubtle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(0.96); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Page-level enter for route changes ─────────────────────────────────── */
+main > * {
+  animation: fadeIn 150ms ease-out;
+}
+
+/* ── Focus visible (keyboard-only) ──────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Print: hide chrome, show content ───────────────────────────────────── */
+@media print {
+  aside, nav, header, footer, button { display: none !important; }
+  main { padding: 0 !important; }
+  body { background: white; color: black; }
 }
