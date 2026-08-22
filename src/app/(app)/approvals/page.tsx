@@ -61,7 +61,7 @@ export default async function ApprovalsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-medium text-ink">{empMap.get(req.employee_id) ?? 'Unknown'}</p>
-                      <Badge status="pending">{ACCOUNT_LABELS[req.account] ?? req.account}</Badge>
+                      <Badge status="pending" />
                       {submittedDaysAgo >= 2 && (
                         <span className="text-xs text-pending">{submittedDaysAgo}d waiting</span>
                       )}
