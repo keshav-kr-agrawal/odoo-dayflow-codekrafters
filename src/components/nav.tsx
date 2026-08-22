@@ -14,10 +14,10 @@ const NAV_ITEMS = [
 ];
 
 const ADMIN_ITEMS = [
-  { href: '/team',        label: 'Team',      icon: IconTeam },
-  { href: '/approvals',   label: 'Approvals', icon: IconApprove },
-  { href: '/policies',    label: 'Policies',  icon: IconPolicy },
-  { href: '/payroll',     label: 'Payroll',   icon: IconPayroll },
+  { href: '/team',        label: 'Team Directory', icon: IconTeam },
+  { href: '/approvals',   label: 'Approvals',      icon: IconApprove },
+  { href: '/policies',    label: 'Policies',       icon: IconPolicy },
+  { href: '/payroll',     label: 'Payroll',        icon: IconPayroll },
 ];
 
 interface NavProps {
@@ -40,47 +40,59 @@ export function Sidebar({ userEmail, role }: NavProps) {
   }
 
   return (
-    <aside className="hidden lg:flex flex-col w-56 xl:w-64 flex-shrink-0 bg-paper-1 border-r border-rule h-screen sticky top-0">
-      {/* Logo */}
-      <div className="px-5 py-5 border-b border-rule">
-        <div className="flex items-center gap-2">
+    <aside className="hidden lg:flex flex-col w-60 xl:w-64 flex-shrink-0 bg-paper-1 border-r border-rule h-screen sticky top-0 shadow-2xs">
+      {/* Workspace Brand Header */}
+      <div className="px-5 py-4 border-b border-rule flex items-center justify-between">
+        <div className="flex items-center gap-3">
           <DayflowMark />
-          <span className="text-base font-medium text-ink">Dayflow</span>
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold text-ink leading-tight">Dayflow HR</span>
+            <span className="text-[10px] font-medium text-ink-2 flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Enterprise Workspace
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
-        <NavSection items={NAV_ITEMS} pathname={pathname} />
+      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+        <div>
+          <div className="mb-2 px-2">
+            <span className="text-[10px] text-ink-2 font-bold uppercase tracking-wider">Main</span>
+          </div>
+          <NavSection items={NAV_ITEMS} pathname={pathname} />
+        </div>
 
         {isAdmin && (
-          <>
-            <div className="mt-5 mb-2 px-2">
-              <span className="text-xs text-ink-2 font-medium uppercase tracking-wider">Admin</span>
+          <div>
+            <div className="mb-2 px-2">
+              <span className="text-[10px] text-ink-2 font-bold uppercase tracking-wider">Administration</span>
             </div>
             <NavSection items={ADMIN_ITEMS} pathname={pathname} />
-          </>
+          </div>
         )}
       </nav>
 
-      {/* User footer */}
-      <div className="border-t border-rule p-3">
+      {/* User Footer */}
+      <div className="border-t border-rule p-3 bg-paper-0/50">
         <div className="flex items-center gap-3 px-2 py-2">
-          <div className="w-7 h-7 rounded-full bg-signal flex items-center justify-center flex-shrink-0">
-            <span className="text-white text-xs font-medium">
-              {userEmail?.[0]?.toUpperCase() ?? '?'}
-            </span>
+          <div className="w-8 h-8 rounded-full bg-signal text-white flex items-center justify-center font-semibold text-xs flex-shrink-0 shadow-2xs">
+            {userEmail?.[0]?.toUpperCase() ?? '?'}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-ink truncate">{userEmail}</p>
-            <p className="text-xs text-ink-2 capitalize">{role ?? 'employee'}</p>
+            <p className="text-xs font-semibold text-ink truncate">{userEmail}</p>
+            <p className="text-[10px] text-ink-2 capitalize font-medium">{role ?? 'employee'}</p>
           </div>
         </div>
         <button
           onClick={signOut}
           disabled={signingOut}
-          className="w-full mt-1 text-left px-2 py-1.5 text-xs text-ink-2 hover:text-flag rounded transition-colors duration-120"
+          className="w-full mt-1.5 text-left px-2 py-1.5 text-xs font-medium text-ink-2 hover:text-flag hover:bg-paper-1 rounded-md transition-colors duration-150 cursor-pointer flex items-center gap-2"
         >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <path d="M5 2H3a1 1 0 00-1 1v8a1 1 0 001 1h2M9.5 4.5L12 7m0 0l-2.5 2.5M12 7H5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
           {signingOut ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
@@ -93,20 +105,22 @@ function NavSection({ items, pathname }: {
   pathname: string;
 }) {
   return (
-    <ul className="space-y-0.5">
+    <ul className="space-y-1">
       {items.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(href + '/');
         return (
           <li key={href}>
             <Link
               href={href}
+              prefetch={true}
               className={[
-                'flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors duration-120',
+                'flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 relative',
                 active
-                  ? 'bg-paper-0 text-ink font-medium'
+                  ? 'bg-signal/10 text-signal font-semibold'
                   : 'text-ink-2 hover:text-ink hover:bg-paper-0',
               ].join(' ')}
             >
+              {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-signal" />}
               <Icon active={active} />
               {label}
             </Link>
@@ -121,9 +135,9 @@ function NavSection({ items, pathname }: {
 export function MobileHeader({ title }: { title: string }) {
   return (
     <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-paper-1 border-b border-rule sticky top-0 z-10">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <DayflowMark size={22} />
-        <span className="text-sm font-medium text-ink">{title}</span>
+        <span className="text-sm font-semibold text-ink">{title}</span>
       </div>
     </header>
   );
@@ -135,7 +149,7 @@ export function BottomNav() {
   const mobileItems = NAV_ITEMS.slice(0, 5);
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-10 bg-paper-1 border-t border-rule">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-10 bg-paper-1 border-t border-rule shadow-lg">
       <ul className="flex">
         {mobileItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + '/');
@@ -143,9 +157,10 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                prefetch={true}
                 className={[
-                  'flex flex-col items-center gap-1 py-2 px-1 text-center',
-                  active ? 'text-signal' : 'text-ink-2',
+                  'flex flex-col items-center gap-1 py-2 px-1 text-center transition-colors',
+                  active ? 'text-signal font-semibold' : 'text-ink-2',
                 ].join(' ')}
               >
                 <Icon active={active} />
@@ -163,7 +178,7 @@ export function BottomNav() {
 function DayflowMark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden>
-      <rect width="28" height="28" rx="6" fill="var(--signal)" />
+      <rect width="28" height="28" rx="7" fill="var(--signal)" />
       <rect x="8" y="8" width="2" height="12" rx="1" fill="white" />
       <rect x="8" y="8" width="8" height="2" rx="1" fill="white" />
       <rect x="14" y="8" width="2" height="12" rx="1" fill="white" opacity="0.7" />
