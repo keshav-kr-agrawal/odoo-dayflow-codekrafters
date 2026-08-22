@@ -74,7 +74,7 @@ export default async function RequestsPage() {
                     <p className="text-sm font-medium text-ink">
                       {ACCOUNT_LABELS[req.account] ?? req.account}
                     </p>
-                    <Badge status={STATUS_MAP[req.status] ?? 'draft'}>{req.status}</Badge>
+                    <Badge status={STATUS_MAP[req.status] ?? 'draft'} />
                   </div>
                   <p className="text-xs text-ink-2 mt-0.5 mono">
                     {req.from_date} → {req.to_date} · {req.days} day{req.days !== 1 ? 's' : ''}

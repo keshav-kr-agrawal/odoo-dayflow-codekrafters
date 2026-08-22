@@ -41,7 +41,7 @@ export default async function PayrollRunPage({ params }: Props) {
           <h1 className="text-2xl font-medium text-ink">
             {MONTHS[(run.period_month ?? 1) - 1]} {run.period_year}
           </h1>
-          <Badge status={STATUS_BADGE[run.status] ?? 'draft'}>{run.status}</Badge>
+          <Badge status={STATUS_BADGE[run.status] ?? 'draft'} />
         </div>
         <p className="text-sm text-ink-2 mb-6">Payroll run · {slips.length} payslips</p>
 

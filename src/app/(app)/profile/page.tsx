@@ -52,7 +52,7 @@ export default async function ProfilePage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-medium text-ink">{emp.full_name}</h1>
-                  <Badge status={emp.status === 'active' ? 'active' : 'inactive'}>{emp.status}</Badge>
+                  <Badge status={emp.status === 'active' ? 'active' : 'inactive'} />
                 </div>
                 <p className="text-sm text-ink-2">{emp.email}</p>
                 <p className="text-xs text-ink-2 mt-0.5 mono">{emp.employee_code}</p>

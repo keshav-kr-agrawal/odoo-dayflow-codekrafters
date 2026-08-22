@@ -43,7 +43,7 @@ export default async function RequestDetailPage({ params }: Props) {
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center gap-3 mb-6">
           <h1 className="text-2xl font-medium text-ink">{ACCOUNT_LABELS[req.account] ?? req.account}</h1>
-          <Badge status={STATUS_BADGE[req.status] ?? 'draft'}>{req.status}</Badge>
+          <Badge status={STATUS_BADGE[req.status] ?? 'draft'} />
         </div>
 
         <div className="bg-paper-1 border border-rule rounded divide-y divide-rule mb-6">

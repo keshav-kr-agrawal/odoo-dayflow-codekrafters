@@ -56,7 +56,7 @@ export default async function EmployeeProfilePage({ params }: Props) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl font-medium text-ink">{emp.full_name}</h1>
-              <Badge status={emp.status === 'active' ? 'active' : 'inactive'}>{emp.status}</Badge>
+              <Badge status={emp.status === 'active' ? 'active' : 'inactive'} />
             </div>
             <p className="text-sm text-ink-2 mt-1">
               {(designation?.value as Record<string,string>)?.title ?? 'No designation set'} · {emp.employee_code}
