@@ -16,6 +16,7 @@ const NAV_ITEMS = [
 const ADMIN_ITEMS = [
   { href: '/team',        label: 'Team',      icon: IconTeam },
   { href: '/approvals',   label: 'Approvals', icon: IconApprove },
+  { href: '/policies',    label: 'Policies',  icon: IconPolicy },
   { href: '/payroll',     label: 'Payroll',   icon: IconPayroll },
 ];
 
@@ -243,6 +244,15 @@ function IconPayroll({ active }: { active: boolean }) {
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
       <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} />
       <path d="M8 5.5v5M6 7l2-1.5L10 7M6 9l2 1.5L10 9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconPolicy({ active }: { active: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path d="M8 2L3 4.5v4C3 11.5 5.5 14 8 14s5-2.5 5-5.5v-4L8 2z" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinejoin="round" />
+      <path d="M6 8l1.5 1.5L10 6" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
