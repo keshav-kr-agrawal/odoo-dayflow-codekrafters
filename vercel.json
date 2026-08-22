@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "src/app/api/jobs/drain/route.ts": { "maxDuration": 60 },
+    "src/app/api/payroll/**": { "maxDuration": 300 }
+  }
+}

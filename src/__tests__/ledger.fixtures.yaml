@@ -1,0 +1,81 @@
+# Golden ledger fixtures
+# Each fixture is an ordered list of events with the expected balance per account.
+# These are the nasty cases — regression tests for correctness invariants.
+
+fixtures:
+  - name: "normal accrual + single leave"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-02-28" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-1.00", effective_on: "2026-02-15" }
+    expected:
+      "leave:casual": "1.00"
+
+  - name: "retroactive approval — recorded_at after effective_on"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "2.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-1.00", effective_on: "2026-01-10" }
+    expected:
+      "leave:casual": "1.00"
+
+  - name: "cancellation after approval"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "3.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-2.00", effective_on: "2026-02-05" }
+      - { account: "leave:casual", event_type: "leave.cancelled",   delta: "2.00",  effective_on: "2026-02-05" }
+    expected:
+      "leave:casual": "3.00"
+
+  - name: "policy migration mid-year — adjustment event"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "6.00", effective_on: "2026-06-30" }
+      - { account: "leave:casual", event_type: "policy.migrated",   delta: "2.00", effective_on: "2026-07-01" }
+    expected:
+      "leave:casual": "8.00"
+
+  - name: "negative balance stays negative"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-2.00", effective_on: "2026-02-01" }
+    expected:
+      "leave:casual": "-1.00"
+
+  - name: "multiple accounts are independent"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-01-31" }
+      - { account: "leave:sick",   event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-0.50", effective_on: "2026-02-01" }
+    expected:
+      "leave:casual": "0.50"
+      "leave:sick": "1.00"
+
+  - name: "join mid-month prorated accrual"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "0.50", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "1.00", effective_on: "2026-02-28" }
+    expected:
+      "leave:casual": "1.50"
+
+  - name: "exit mid-month — no accrual for partial exit month"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "3.00", effective_on: "2026-03-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-1.00", effective_on: "2026-04-01" }
+    expected:
+      "leave:casual": "2.00"
+
+  - name: "LOP deduction converts negative balance"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "0.50", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-1.50", effective_on: "2026-02-03" }
+      - { account: "leave:lop",    event_type: "lop.deducted",      delta: "-1.00", effective_on: "2026-02-03" }
+    expected:
+      "leave:casual": "-1.00"
+      "leave:lop": "-1.00"
+
+  - name: "correction chain — amending an error"
+    events:
+      - { account: "leave:casual", event_type: "accrual.granted",   delta: "5.00", effective_on: "2026-01-31" }
+      - { account: "leave:casual", event_type: "leave.approved",    delta: "-3.00", effective_on: "2026-02-10" }
+      - { account: "leave:casual", event_type: "leave.corrected",   delta: "1.00",  effective_on: "2026-02-10" }
+    expected:
+      "leave:casual": "3.00"

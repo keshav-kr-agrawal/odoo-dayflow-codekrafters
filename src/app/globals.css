@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+:root {
+  --paper-0:  #F2F4F3;
+  --paper-1:  #FBFCFB;
+  --rule:     #DDE2E0;
+  --ink:      #14201C;
+  --ink-2:    #56635E;
+  --signal:   #1F5C48;
+  --pending:  #A9741A;
+  --flag:     #8C2F2F;
+
+  --text-xs:   12px;
+  --text-sm:   13px;
+  --text-base: 15px;
+  --text-lg:   18px;
+  --text-xl:   24px;
+  --text-2xl:  32px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper-0: #0F1412;
+    --paper-1: #161C1A;
+    --rule:    #2A3330;
+    --ink:     #E6EBE8;
+    --ink-2:   #94A29C;
+    --signal:  #2D7A60;
+    --pending: #C28B30;
+    --flag:    #A84040;
+  }
+}
+
+/* ── Base reset ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper-0);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper-0);
+  margin: 0;
+  font-family: var(--font-instrument-sans), system-ui, sans-serif;
+  font-weight: 400;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-weight: 400;
+}
+
+/* Geist Mono for numerals, times, amounts, IDs */
+.mono, [data-mono] {
+  font-family: var(--font-geist-mono), 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Structural hairlines — no shadows, no gradients ──────────────────── */
+hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+th {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* ── Form controls ─────────────────────────────────────────────────────── */
+input, select, textarea {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-1);
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: var(--text-base);
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--signal);
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .transition-state  { transition: all 120ms ease-out; }
+  .transition-panel  { transition: all 200ms ease-out; }
+}
